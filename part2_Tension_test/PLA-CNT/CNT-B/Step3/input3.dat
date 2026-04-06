@@ -1,0 +1,356 @@
+echo both
+log output3.out
+
+# This LAMMPS script performs simulations under the NPT
+# ensemble for the cooling rate 1.
+
+#-------------------------------------------------------------------------------
+# Stage 1: Initialize LAMMPS
+#-------------------------------------------------------------------------------
+
+units real
+boundary p p p
+atom_style full
+pair_style lj/class2/coul/long 10
+kspace_style pppm 1e-04
+pair_modify mix arithmetic
+bond_style class2
+angle_style class2
+dihedral_style class2
+improper_style class2
+special_bonds lj/coul 0.0 0.0 1.0
+
+read_data finaldata2.dat
+replicate 3 3 1
+
+neighbor 0.3 bin
+neigh_modify delay 0 every 1 check yes
+
+variable R equal 0.00198722
+variable sysvol equal vol
+variable sysmass equal mass(all)/6.0221367e+023
+variable sysdensity	equal v_sysmass/v_sysvol/1.0e-24
+variable etotal equal etotal
+variable time equal step*dt+0.000001
+variable P_sist equal 1
+variable T_sist1 equal 500
+variable T_sist2 equal 475
+variable T_sist3 equal 450
+variable T_sist4 equal 425
+variable T_sist5 equal 400
+variable T_sist6 equal 375
+variable T_sist7 equal 350
+variable T_sist8 equal 325
+variable T_sist9 equal 300
+variable Nthermo equal 1e3
+variable T_runr equal 0.5e6
+variable T_run1 equal 0.4e6
+variable T_run2 equal 0.8e6
+variable T_run3 equal 1.0e6
+variable T_run4 equal 5.0e6
+variable T_run5 equal 10e6
+variable T_run6 equal 15e6
+variable T_run7 equal 30e6
+variable T_run8 equal 30e6
+variable T_dump equal 1e3
+variable T_dumpv equal 1e5
+
+thermo_style custom step v_time etotal
+thermo_modify flush yes
+
+group CNT_delete molecule 10 28 46 64 100 118 136 154 
+delete_atoms group CNT_delete
+group movable union all
+group fixed subtract all movable
+
+#-------------------------------------------------------------------------------
+# Stage 2: Minimization
+#-------------------------------------------------------------------------------
+
+min_style cg
+min_modify dmax 0.4
+reset_timestep 0
+dump sci all custom 100 structure_minimized.movie id mol type q xu yu z
+thermo 100
+fix 1_2_2 fixed setforce 0.0 0.0 0.0
+minimize 0.0 1.0e-8 1000 100000
+undump sci
+unfix 1_2_2
+
+#-------------------------------------------------------------------------------
+# Stage 3: NPT integration for cooling 
+#-------------------------------------------------------------------------------
+
+thermo_style custom step v_time temp v_sysdensity etotal
+thermo ${Nthermo}
+fix shake all shake 0.0001 20 0 b 5 6 9 22
+
+#-------------------------------------------------------------------------------
+# Colling 1
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist1} ${T_sist2} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool1.txt
+dump trj2 all custom ${T_dumpv} C1_Cool1.movie id mol type q xu yu zu
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool1.dat
+unfix 1
+unfix 2
+undump trj2
+unfix MyRecenter
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist2} ${T_sist2} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab1.txt
+dump trj2 all custom ${T_dumpv} C1_Stab1.movie id mol type q xs ys zs
+
+run ${T_run1}
+write_data C1_Stab1.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Colling 2
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist2} ${T_sist3} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool2.txt
+dump trj2 all custom ${T_dumpv} C1_Cool2.movie id mol type q xs ys zs
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool2.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist3} ${T_sist3} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab2.txt
+dump trj2 all custom ${T_dumpv} C1_Stab2.movie id mol type q xs ys zs
+
+run ${T_run2}
+write_data C1_Stab2.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Colling 3
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist3} ${T_sist4} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool3.txt
+dump trj2 all custom ${T_dumpv} C1_Cool3.movie id mol type q xs ys zs
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool3.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist4} ${T_sist4} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab3.txt
+dump trj2 all custom ${T_dumpv} C1_Stab3.movie id mol type q xs ys zs
+
+run ${T_run3}
+write_data C1_Stab3.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Colling 4
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist4} ${T_sist5} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool4.txt
+dump trj2 all custom ${T_dumpv} C1_Cool4.movie id mol type q xs ys zs
+
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool4.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist5} ${T_sist5} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab4.txt
+dump trj2 all custom ${T_dumpv} C1_Stab4.movie id mol type q xs ys zs
+
+run ${T_run4}
+write_data C1_Stab4.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Colling 5
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist5} ${T_sist6} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool5.txt
+dump trj2 all custom ${T_dumpv} C1_Cool5.movie id mol type q xs ys zs
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool5.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist6} ${T_sist6} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab5.txt
+dump trj2 all custom ${T_dumpv} C1_Stab5.movie id mol type q xs ys zs
+
+run ${T_run5}
+write_data C1_Stab5.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Colling 6
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist6} ${T_sist7} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool6.txt
+dump trj2 all custom ${T_dumpv} C1_Cool6.movie id mol type q xs ys zs
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool6.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist7} ${T_sist7} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab6.txt
+dump trj2 all custom ${T_dumpv} C1_Stab6.movie id mol type q xs ys zs
+
+run ${T_run6}
+write_data C1_Stab6.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Colling 7
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist7} ${T_sist8} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool7.txt
+dump trj2 all custom ${T_dumpv} C1_Cool7.movie id mol type q xs ys zs
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool7.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist8} ${T_sist8} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab7.txt
+dump trj2 all custom ${T_dumpv} C1_Stab7.movie id mol type q xs ys zs
+
+run ${T_run7}
+write_data C1_Stab7.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Colling 8
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist8} ${T_sist9} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Cool8.txt
+dump trj2 all custom ${T_dumpv} C1_Cool8.movie id mol type q xs ys zs
+
+timestep 1
+run ${T_runr}
+write_data C1_Cool8.dat
+unfix 1
+unfix 2
+unfix MyRecenter
+undump trj2
+
+reset_timestep 0
+fix 1 all npt temp ${T_sist9} ${T_sist9} 50 iso ${P_sist} ${P_sist} 1000
+fix MyRecenter all momentum 50 linear 1 1 1 rescale
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file C1_Average_Stab8.txt
+dump trj2 all custom ${T_dumpv} C1_Stab8.movie id mol type q xs ys zs
+
+run ${T_run8}
+write_data finaldata3.dat
+unfix 1
+unfix 2
+undump trj2
+unfix MyRecenter
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Simulation complete
+#-------------------------------------------------------------------------------
+
+

@@ -1,0 +1,101 @@
+echo both
+log output0.out
+
+# This LAMMPS script performs simulations under the NPT
+# ensemble for the computation of density. 
+
+#-------------------------------------------------------------------------------
+# Stage 1.1: Initialize LAMMPS
+#-------------------------------------------------------------------------------
+
+units real
+boundary p p p
+atom_style full
+pair_style lj/class2/coul/long 10
+kspace_style ewald 1e-04
+pair_modify mix arithmetic
+bond_style class2
+angle_style class2
+dihedral_style class2
+improper_style class2
+special_bonds lj/coul 0.0 0.0 1.0
+
+read_data structure.dat
+include pairparameters.dat
+
+neighbor 0.3 bin
+neigh_modify delay 0 every 1 check yes
+
+variable R equal 0.00198722
+variable sysvol equal vol
+variable sysmass equal mass(all)/6.0221367e+023
+variable sysdensity	equal v_sysmass/v_sysvol/1.0e-24
+variable etotal equal etotal
+variable time equal step*dt+0.000001
+variable T_sist equal 400
+variable P_sist equal 1
+variable Nthermo equal 1e3
+variable T_run1 equal 3e6
+variable T_run2 equal 2e6
+variable T_dump equal 1e3
+variable T_dumpv equal 1e4
+
+thermo_style custom step v_time etotal
+thermo_modify flush yes
+
+group movable union all
+group fixed subtract all movable
+
+#-------------------------------------------------------------------------------
+# Stage 1.2: Minimization
+#-------------------------------------------------------------------------------
+
+min_style cg
+min_modify dmax 0.4
+reset_timestep 0
+dump sci all custom 100 structure_minimized.movie id mol type q xs ys zs
+thermo 100
+fix 1_2_2 fixed setforce 0.0 0.0 0.0
+minimize 1.0e-4 1.0e-6 1000 10000
+undump sci
+unfix 1_2_2
+
+#-------------------------------------------------------------------------------
+# Stage 1.3: Set the initial velocities for ${T_sist}
+#-------------------------------------------------------------------------------
+
+fix shake all shake 0.0001 20 0 b 4 9
+velocity all create ${T_sist} 4928459 rot yes dist gaussian
+
+#-------------------------------------------------------------------------------
+# Etapa 1.4: NVT integration for ${T_run1} + ${T_run2} ns with a timestep of 1 fs
+#             Temperature ${T_sist} K
+#-------------------------------------------------------------------------------
+
+reset_timestep 0
+thermo_style custom step v_time temp v_sysdensity etotal
+thermo ${Nthermo}
+fix 1 all npt temp ${T_sist} ${T_sist} 50 iso ${P_sist} ${P_sist} 1000
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file 0.4_Prom_equil.txt
+dump trj2 all custom ${T_dumpv} 0.4_structurew.movie id mol type q xs ys zs
+
+timestep 1
+run ${T_run1}
+write_data structure.*.dat
+
+unfix 2
+
+fix 2 all ave/time 1 ${T_dump} ${T_dump} v_time v_sysdensity v_etotal file 0.5.Prom_prod.txt
+
+run ${T_run2}
+write_data structure.*.dat
+undump trj2
+
+unfix 1
+unfix 2
+
+#-------------------------------------------------------------------------------
+# Simulation complete
+#-------------------------------------------------------------------------------
+
+

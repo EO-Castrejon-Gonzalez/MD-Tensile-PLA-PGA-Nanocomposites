@@ -1,0 +1,15 @@
+pair_coeff			    1     1 0.0667 4.014	# c - c
+pair_coeff			    2     2 0.0265 3.77	# c1oe - c1oe
+pair_coeff			    3     3 0.0634 3.7584	# c2 - c2
+pair_coeff			    4     4 0.071 3.884	# c3 - c3
+pair_coeff			    5     5 0.0748 3.87	# c4o - c4o
+pair_coeff			    6     6 0.064 3.9	# c_1 - c_1
+pair_coeff			    7     7 0.0668 3.9147	# cp - cp
+pair_coeff			    8     8 0.023 2.878	# h - h
+pair_coeff			    9     9 0.013 1.65	# hn2 - hn2
+pair_coeff			   10    10 0.013 1.11	# ho2 - ho2
+pair_coeff			   11    11 0.15 3.72	# n_3 - n_3
+pair_coeff			   12    12 0.096 3.58	# o - o
+pair_coeff			   13    13 0.192 3.43	# o_1 - o_1
+pair_coeff			   14    14 0.096 3.3	# o_2 - o_2
+pair_coeff			   15    15 0.07 4.284	# sio - sio

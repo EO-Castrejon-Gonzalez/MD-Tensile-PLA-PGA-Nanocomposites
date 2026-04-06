@@ -1,0 +1,356 @@
+echo both
+log output4.out
+
+#-------------------------------------------------------------------------------
+# Stage 1: Initialize LAMMPS
+#-------------------------------------------------------------------------------
+
+units real
+boundary p p p
+atom_style full
+pair_style lj/class2/coul/long 10
+kspace_style pppm 1e-04
+pair_modify mix arithmetic
+bond_style class2
+angle_style class2
+dihedral_style class2
+improper_style class2
+special_bonds lj/coul 0.0 0.0 1.0
+
+read_data finaldata3.dat
+
+neighbor 2.0 bin
+neigh_modify delay 0 every 1 check yes
+
+variable R equal 0.00198722
+variable sysvol equal vol
+variable sysmass equal mass(all)/6.0221367e+023
+variable sysdensity	equal v_sysmass/v_sysvol/1.0e-24
+variable etotal equal etotal
+variable time equal step*dt+0.000001
+variable T_sist equal 300
+variable P_sist equal 1
+variable Nthermo equal 1e4
+variable T_runr equal 1e06
+variable T_dump equal 1e4
+variable pe equal pe
+variable evdwl equal evdwl
+variable epair equal epair
+variable ebond equal ebond
+variable eangle equal eangle
+variable edihed equal edihed
+variable stress_z equal "-pzz"
+variable stress_z_MPa equal "v_stress_z * 0.101325"
+variable Lx0 equal "lx"
+variable Ly0 equal "ly"
+variable Lz0 equal "lz"
+variable L0z equal ${Lz0}
+variable L0x equal ${Lx0}
+variable L0y equal ${Ly0}
+variable erate_def equal 1e08 #Deformation rate 1/s
+variable erate_real equal 1e15
+variable erate_deff equal v_erate_def/v_erate_real #Deformation rate in the simulation
+variable strain_z equal "(lz - v_L0z) / v_L0z"
+
+fix shake all shake 0.0001 20 0 b 5 6 9
+
+thermo_style custom step v_strain_z v_stress_z_MPa temp lx ly lz press pe ebond eangle edihed evdwl
+thermo ${Nthermo}
+
+fix 1 all npt temp ${T_sist} ${T_sist} 50.0 x ${P_sist} ${P_sist} 1000.0 y ${P_sist} ${P_sist} 1000.0 drag 1.0
+fix fx_mom all momentum 50 linear 1 1 1 rescale
+fix 2 all deform 1 z erate ${erate_deff} units box remap x
+timestep 1
+
+dump trj1 all custom ${T_dump} structurewu_complete.lammpstrj id mol type q xu yu z
+fix 3 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_complete.txt
+
+#-------------------------------------------------------------------------------
+# Section 1
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section1.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section1.txt
+run ${T_runr}
+write_data fd_01.dat
+undump trj2
+unfix 4 
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 2
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section2.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section2.txt
+run ${T_runr}
+write_data fd_02.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 3
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section3.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section3.txt
+run ${T_runr}
+write_data fd_03.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 4
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section4.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section4.txt
+run ${T_runr}
+write_data fd_04.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 5
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section5.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section5.txt
+run ${T_runr}
+write_data fd_05.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 6
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section6.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section6.txt
+run ${T_runr}
+write_data fd_06.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 7
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section7.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section7.txt
+run ${T_runr}
+write_data fd_07.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 8
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section8.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section8.txt
+run ${T_runr}
+write_data fd_08.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 9
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section9.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section9.txt
+run ${T_runr}
+write_data fd_09.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 10
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section10.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section10.txt
+run ${T_runr}
+write_data fd_10.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 11
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section11.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section11.txt
+run ${T_runr}
+write_data fd_11.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 12
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section12.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section12.txt
+run ${T_runr}
+write_data fd_12.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 13
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section13.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section13.txt
+run ${T_runr}
+write_data fd_13.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 14
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section14.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section14.txt
+run ${T_runr}
+write_data fd_14.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 15
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section15.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section15.txt
+run ${T_runr}
+write_data fd_15.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 16
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section16.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section16.txt
+run ${T_runr}
+write_data fd_16.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 17
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section17.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section17.txt
+run ${T_runr}
+write_data fd_17.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 18
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section18.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section18.txt
+run ${T_runr}
+write_data fd_18.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 19
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section19.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section19.txt
+run ${T_runr}
+write_data fd_19.dat
+undump trj2
+unfix 4
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Section 20
+#-------------------------------------------------------------------------------
+
+dump trj2 all custom ${T_dump} structurewu_section20.lammpstrj id mol type q xu yu z
+fix 4 all ave/time 1 ${T_dump} ${T_dump} v_time v_strain_z v_stress_z_MPa v_Lx0 v_Ly0 v_Lz0 &
+v_pe v_ebond v_eangle v_edihed v_evdwl file results_tension_test_section19.txt
+run ${T_runr}
+write_data finaldata4.dat
+undump trj2
+unfix 4
+unfix 1
+unfix 2 
+unfix 3
+undump trj1
+
+#-------------------------------------------------------------------------------
+
+#-------------------------------------------------------------------------------
+# Simulation complete
+#-------------------------------------------------------------------------------
+

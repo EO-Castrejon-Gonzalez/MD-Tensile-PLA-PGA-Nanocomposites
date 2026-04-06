@@ -1,0 +1,9 @@
+pair_coeff			    1     1 0.054 4.01	# c - c
+pair_coeff			    2     2 0.054 4.01	# c - c
+pair_coeff			    3     3 0.054 4.01	# c - c
+pair_coeff			    4     4 0.12 3.81	# c_1 - c_1
+pair_coeff			    5     5 0.064 4.01	# cp - cp
+pair_coeff			    6     6 0.02 2.995	# h - h
+pair_coeff			    7     7 0.013 1.11	# ho2 - ho2
+pair_coeff			    8     8 0.267 3.3	# o_1 - o_1
+pair_coeff			    9     9 0.24 3.42	# o_2 - o_2
